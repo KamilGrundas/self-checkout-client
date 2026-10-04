@@ -428,10 +428,18 @@ pub fn list_cameras() -> Result<Vec<CameraOption>, String> {
     Ok(devices
         .into_iter()
         .enumerate()
-        .map(|(index, info)| CameraOption {
-            index: info.index().as_index().unwrap_or(index as u32),
-            device_id: info.misc(),
-            label: format!("{} ({})", info.human_name(), index + 1),
+        .map(|(index, info)| {
+            let camera_index = info.index().as_index().unwrap_or(index as u32);
+            let device_id = info.misc();
+            CameraOption {
+                index: camera_index,
+                device_id: if device_id.is_empty() {
+                    camera_index.to_string()
+                } else {
+                    device_id
+                },
+                label: format!("{} ({})", info.human_name(), index + 1),
+            }
         })
         .collect())
 }
